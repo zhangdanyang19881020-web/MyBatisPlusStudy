@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+
 import java.util.List;
 
 @RestController
@@ -71,4 +73,48 @@ public class QueryController {
        return userMapper.selectList(wrapper);
     }
 
+    //根据姓名模糊查询用户
+    @GetMapping("/lambda/search")
+    public List<User> lambdaSearch(@
+        RequestParam("name") String name) {
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(User::getName, name);
+        return userMapper.selectList(wrapper);
+    }
+
+    @GetMapping("/lambda/filter")
+public List<User> lambdaFilter(
+        @RequestParam(required = false) String name,
+        @RequestParam(required = false) Integer minAge,
+        @RequestParam(required = false) Integer maxAge,
+        @RequestParam(required = false) String email) {
+
+    LambdaQueryWrapper<User> wrapper =
+            new LambdaQueryWrapper<>();
+
+    wrapper
+        .like(
+            name != null && !name.isBlank(),
+            User::getName,
+            name
+        )
+        .ge(
+            minAge != null,
+            User::getAge,
+            minAge
+        )
+        .le(
+            maxAge != null,
+            User::getAge,
+            maxAge
+        )
+        .like(
+            email != null && !email.isBlank(),
+            User::getEmail,
+            email
+        )
+        .orderByDesc(User::getId);
+
+    return userMapper.selectList(wrapper);
+}
 }
