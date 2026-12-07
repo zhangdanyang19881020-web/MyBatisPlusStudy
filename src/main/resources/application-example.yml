@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: mybatis-plus-study
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/your_database?serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: your_username
+    password: "your_password"
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+server:
+  address: 127.0.0.1
+  port: 8080
