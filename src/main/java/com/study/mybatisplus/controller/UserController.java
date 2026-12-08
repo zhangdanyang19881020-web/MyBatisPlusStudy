@@ -18,6 +18,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+import com.study.mybatisplus.common.Result;
+import com.study.mybatisplus.vo.UserVO;
 
 @RestController
 @RequestMapping("/api/user")
@@ -81,13 +83,23 @@ public class UserController {
     }
 
     @PostMapping("/service/save")
-    public boolean serviceSave(@RequestBody User user) {
-        return userService.save(user);
+    public Result<String> serviceSave(@RequestBody User user) {
+        boolean success = userService.save(user);
+        if (success) {
+            return Result.success("创建用户成功");
+        } else {
+            return Result.error("创建用户失败");
+        }
     }
 
     @GetMapping("/service/detail")
-    public User serviceDetail(@RequestParam Long id) {
-        return userService.getById(id);
+    public Result<UserVO> serviceDetail(@RequestParam Long id) {
+        UserVO user = userService.getUserById(id);
+
+        if (user == null) {
+            return Result.error(404, "用户不存在");
+        }
+        return Result.success(user);
     }
 
     // 查询全部用户
