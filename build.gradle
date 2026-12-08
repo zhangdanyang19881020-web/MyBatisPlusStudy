@@ -22,6 +22,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
      // MyBatis-Plus
     implementation 'com.baomidou:mybatis-plus-spring-boot4-starter:3.5.18'
+    implementation 'com.baomidou:mybatis-plus-jsqlparser:3.5.18'
     compileOnly 'org.projectlombok:lombok'
     runtimeOnly 'com.mysql:mysql-connector-j'
     annotationProcessor 'org.projectlombok:lombok'
