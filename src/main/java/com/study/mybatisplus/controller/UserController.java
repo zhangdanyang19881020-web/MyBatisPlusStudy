@@ -1,6 +1,7 @@
 package com.study.mybatisplus.controller;
 
 import com.study.mybatisplus.mapper.UserMapper;
+import com.study.mybatisplus.service.UserService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,9 +24,70 @@ import org.springframework.http.HttpStatus;
 public class UserController {
 
     private final UserMapper userMapper;
+    private final UserService userService;
 
-    public UserController(UserMapper userMapper) {
+    public UserController(UserMapper userMapper, UserService userService) {
         this.userMapper = userMapper;
+        this.userService = userService;
+    }
+
+    @GetMapping("/service/list")
+    public List<User> serviceList() {
+        return userService.list();
+    }
+
+    @GetMapping("/service/adults")
+    public List<User> getAdults() {
+
+        return userService.lambdaQuery()
+                .ge(User::getAge, 18)
+                .orderByDesc(User::getId)
+                .list();
+    }
+
+    @GetMapping("/service/page")
+    public IPage<User> servicePage(
+            @RequestParam(value = "current", defaultValue = "1") Long current,
+
+            @RequestParam(value = "size", defaultValue = "10") Long size,
+
+            @RequestParam(value = "name", required = false) String name) {
+
+        if (current < 1 || size < 1 || size > 100) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "分页参数不合法");
+        }
+
+        Page<User> page = new Page<>(current, size);
+
+        return userService.lambdaQuery()
+                .like(
+                        name != null && !name.isBlank(),
+                        User::getName,
+                        name)
+                .orderByDesc(User::getId)
+                .page(page);
+    }
+
+    @GetMapping("/service/countByAge")
+    public long countByAge(
+            @RequestParam(required = false) Integer minAge,
+            @RequestParam(required = false) Integer maxAge) {
+
+        return userService.countByAgeRange(
+                minAge,
+                maxAge);
+    }
+
+    @PostMapping("/service/save")
+    public boolean serviceSave(@RequestBody User user) {
+        return userService.save(user);
+    }
+
+    @GetMapping("/service/detail")
+    public User serviceDetail(@RequestParam Long id) {
+        return userService.getById(id);
     }
 
     // 查询全部用户
