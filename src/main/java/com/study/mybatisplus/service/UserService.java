@@ -28,6 +28,8 @@ public interface UserService extends IService<User> {
         // 查询用户
         UserVO getUserById(Long id);
 
+        UserVO getUserDetail(Long id);
+
         // 查询用户列表
         List<UserVO> getUserList();
 

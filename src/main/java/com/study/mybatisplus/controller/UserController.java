@@ -102,6 +102,14 @@ public class UserController {
         return Result.success(user);
     }
 
+    @GetMapping("/vo/detail")
+    public Result<UserVO> getUserDetail(
+            @RequestParam("id") Long id) {
+
+        return Result.success(
+                userService.getUserDetail(id));
+    }
+
     // 查询全部用户
     @GetMapping("/list")
     public List<User> list() {

@@ -14,52 +14,110 @@ import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.BeanUtils;
+import com.study.mybatisplus.exception.BusinessException;
 
 @Service
 public class UserServiceImpl
         extends ServiceImpl<UserMapper, User>
-        implements UserService {    
+        implements UserService {
     @Override
     public boolean createUser(UserCreateDTO dto) {
+
+        if (dto.getName() == null
+                || dto.getName().isBlank()) {
+
+            throw new BusinessException(
+                    400,
+                    "用户姓名不能为空");
+        }
+
+        if (dto.getAge() == null
+                || dto.getAge() < 0
+                || dto.getAge() > 150) {
+
+            throw new BusinessException(
+                    400,
+                    "用户年龄不合法");
+        }
+
+        if (dto.getEmail() == null
+                || dto.getEmail().isBlank()) {
+
+            throw new BusinessException(
+                    400,
+                    "邮箱不能为空");
+        }
+
+        // 查询邮箱是否已经存在
+        boolean exists = this.lambdaQuery()
+                .eq(User::getEmail, dto.getEmail())
+                .exists();
+
+        if (exists) {
+            throw new BusinessException(
+                    409,
+                    "该邮箱已经存在");
+        }
+
         User user = new User();
-        // user.setName(dto.getName());
-        // user.setAge(dto.getAge());
-        // user.setEmail(dto.getEmail());
         BeanUtils.copyProperties(dto, user);
-        return this.save(user);
+
+        boolean success = this.save(user);
+        if (!success) {
+            throw new BusinessException(
+                    500,
+                    "新增用户失败");
+        }
+
+        return true;
     }
 
     @Override
     public boolean updateUser(UserUpdateDTO dto) {
-       if(dto.getId()==null){
-         throw new RuntimeException("ID不能为空");
-       }
-       boolean hasName = dto.getName() != null && !dto.getName().isBlank();
-       boolean hasAge = dto.getAge() != null;
-       boolean hasEmail = dto.getEmail() != null && !dto.getEmail().isBlank();
-       if(!hasName && !hasAge && !hasEmail){
-        throw new RuntimeException("至少需要更新一个字段");
-       }
-      return this.lambdaUpdate()
-      .eq(User::getId, dto.getId())
-      .set(hasName, User::getName, dto.getName())
-      .set(hasAge, User::getAge, dto.getAge())
-      .set(hasEmail, User::getEmail, dto.getEmail())
-      .update();
+        if (dto.getId() == null) {
+            throw new RuntimeException("ID不能为空");
+        }
+        boolean hasName = dto.getName() != null && !dto.getName().isBlank();
+        boolean hasAge = dto.getAge() != null;
+        boolean hasEmail = dto.getEmail() != null && !dto.getEmail().isBlank();
+        if (!hasName && !hasAge && !hasEmail) {
+            throw new RuntimeException("至少需要更新一个字段");
+        }
+        return this.lambdaUpdate()
+                .eq(User::getId, dto.getId())
+                .set(hasName, User::getName, dto.getName())
+                .set(hasAge, User::getAge, dto.getAge())
+                .set(hasEmail, User::getEmail, dto.getEmail())
+                .update();
     }
+
     @Override
     public boolean deleteUser(Long id) {
         return this.removeById(id);
     }
+
     @Override
     public UserVO getUserById(Long id) {
         User user = this.getById(id);
         return toVO(user);
     }
+
+    @Override
+    public UserVO getUserDetail(Long id) {
+        User user = this.getById(id);
+        if (user == null) {
+            return null;
+        }
+        UserVO vo = new UserVO();
+        BeanUtils.copyProperties(user, vo);
+        return vo;
+    }
+
     @Override
     public List<UserVO> getUserList() {
         return this.list().stream().map(this::toVO).collect(Collectors.toList());
     }
+
     @Override
     public IPage<UserVO> getUserPage(UserQueryDTO dto) {
         Page<User> page = new Page<>(dto.getCurrent(), dto.getSize());
@@ -80,6 +138,7 @@ public class UserServiceImpl
         BeanUtils.copyProperties(user, vo);
         return vo;
     }
+
     @Override
     public long countByAgeRange(
             Integer minAge,
